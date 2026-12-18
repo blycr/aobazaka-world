@@ -127,7 +127,7 @@ function drum(ctx,p,x,y,z,angle,S,i,active=false){
     mesh(basket,dot,R*Math.sin(t),R*Math.cos(t),.055,'#a1d6e1').scale.setScalar(.007+r()*.014)
   }
   if(active){
-    freeze(basket)
+    freeze(basket,true)
     const base=basket.quaternion.clone(),axis=new T.Vector3(0,0,1),diff=new T.Quaternion()
     ctx.range(basket,site[0],site[2]+4.11,21)
     ctx.update.push(t=>{
@@ -311,6 +311,7 @@ function windows(ctx,g,p,n){
 }
 export function laundry(ctx){
   const p=group(ctx.root,site[0],0,site[2]);p.rotation.y=Math.PI;p.name='緑町 ・ 洗濯屋'
+  p.userData.staticMatrix=true
   const g=group(p),n=ctx.nav.local(site,'洗濯屋')
   box(g,w+.048,.192,d+.451,0,.037,-d*.5+.124,tile)
   n.floor(0,-d/2+.135,w,d+.457,.133,'tile')

@@ -38,7 +38,8 @@ import {lighthouse} from './places/shore/beacon.js'
 import {cut} from './places/shore/cut.js'
 import {terrain} from './places/shore/terrain.js'
 import {seafront} from './places/shore/quay.js'
-import {group} from './kit.js'
+import {group,releaseKitCaches} from './kit.js'
+import {releaseCompactScratch} from './render/indexed.js'
 import {seven} from './places/seven.js'
 import {yamada} from './places/yamada.js'
 import {komorebi} from './places/komorebi.js'
@@ -126,12 +127,37 @@ export async function createModel(renderer,scene,pass,climate,progress){
   gulls(ctx)
   const light=lighting(uni,renderer.capabilities.reversedDepthBuffer)
   light.apply(root);light.apply(subway,true)
+  light.clear()
   subway.traverse(o=>o.layers.set(1))
   floor(scene,pass.reflection,nav,uni,parkingLines)
   const rain=weather(scene,uni,nav.covers)
   await progress(90,'刷り上がる街並み')
   ctx.trimmedPixels=develop(scene)
   const cull=sight(ctx)
+  scene.updateMatrixWorld(true)
+  scene.matrixAutoUpdate=root.matrixAutoUpdate=subway.matrixAutoUpdate=false
+  const lockStatic=(node,ancStatic)=>{
+    const selfStatic=Boolean(node.userData.staticMatrix)
+    if(selfStatic)delete node.userData.staticMatrix
+    const canFreeze=ancStatic&&selfStatic
+    let childActive=false
+    for(let i=0,c=node.children;i<c.length;i++){
+      if(lockStatic(c[i],canFreeze))childActive=true
+    }
+    if(canFreeze){
+      node.matrixAutoUpdate=false
+      if(!childActive){
+        node.matrixWorldAutoUpdate=false
+        return false
+      }
+      return true
+    }
+    return true
+  }
+  root.userData.staticMatrix=subway.userData.staticMatrix=true
+  lockStatic(root,true);lockStatic(subway,true)
+  releaseCompactScratch()
+  releaseKitCaches()
   await progress(93,'空と雨音')
   function frame(t,dt,p){
     const {x,z,y}=p

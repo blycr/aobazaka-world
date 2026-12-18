@@ -143,7 +143,7 @@ export function shop(p,block,dynamic,glass) {
       panel(s,.24,.074,0,.318,.011,caution)
       panel(s,.193,.194,0,1.724,.012,logo,0,0,.17)
     }
-    freeze(leaf)
+    freeze(leaf,true)
   }
   const mat=paint(1024,512,(c,w,h)=>{
     c.fillStyle='#171c24';c.fillRect(0,0,w,h)

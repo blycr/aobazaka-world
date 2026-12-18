@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {paper} from './render/paper.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {freeze as bake} from './render/bake.js'
+import {freeze as bake,releaseBakeCaches} from './render/bake.js'
 
 const mats=new Map()
 export function random(seed=1781) {
@@ -41,28 +41,63 @@ export function surface(name,color,roughness,metalness,texture,period,bump=.001,
   return mat
 }
 // Periodic noise at multiple scales, with fine sugar grain and occasional pores.
+const mineralNS=[8,19,61,127,350]
+const mineralWS=[10,11.22,12.44,13.66,14.88]
+const mineralX=mineralNS.map(n=>{
+  const X=new Int16Array(1024),ix=new Int16Array(1024),k=new Float32Array(1024)
+  for(let x=0;x<1024;x++){
+    const u=x*n/1024,xi=u|0
+    X[x]=xi;ix[x]=xi+1===n?0:xi+1;k[x]=u-xi
+  }
+  return {X,ix,k}
+})
+const mineralRows=mineralNS.map(n=>new Float32Array(n))
 export function mineral(seed,contrast=1) {
-  const r=random(seed)
+  let s=seed>>>0
+  const inv=1/4294967296
+  const r=()=>(s=Math.imul(1664525,s)+1013904223>>>0)*inv
   return paint(1024,1024,(c,w,h)=>{
-    const scales=[8,19,61,127,350].map(n=>({n,a:Float32Array.from({length:n*n},()=>r()-.5)}))
+    const scales=mineralNS.map(n=>{
+      const a=new Float32Array(n*n)
+      for(let i=0;i<a.length;i++)a[i]=r()-.5
+      return a
+    })
+    const [a0,a1,a2,a3,a4]=scales
+    const [r0,r1,r2,r3,r4]=mineralRows
+    const [x0,x1,x2,x3,x4]=mineralX
+    const X0=x0.X,I0=x0.ix,K0=x0.k,X1=x1.X,I1=x1.ix,K1=x1.k,X2=x2.X,I2=x2.ix,K2=x2.k,
+      X3=x3.X,I3=x3.ix,K3=x3.k,X4=x4.X,I4=x4.ix,K4=x4.k
     const pix=c.createImageData(w,h)
     const p=pix.data
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      let v=0
-      for(let i=0;i<scales.length;i++){
-        const {n,a}=scales[i]
-        const u=x*n/w,b=y*n/h,X=Math.floor(u),Y=Math.floor(b),k=u-X,f=b-Y
-        const ix=(X+1)%n,iy=(Y+1)%n
-        v+=((1-f)*((1-k)*a[X+n*Y]+k*a[ix+n*Y])+f*((1-k)*a[X+n*iy]+k*a[ix+n*iy]))*(10+i*1.22)
+    let j=0
+    for(let y=0;y<h;y++){
+      for(let i=0;i<5;i++){
+        const n=mineralNS[i],a=scales[i],row=mineralRows[i],wt=mineralWS[i]
+        const b=y*n/h,Y=b|0,f=b-Y,omf=(1-f)*wt,fw=f*wt
+        const base0=n*Y,base1=n*(Y+1===n?0:Y+1)
+        for(let q=0;q<n;q++)row[q]=omf*a[base0+q]+fw*a[base1+q]
       }
-      const gray=212+(v+(r()-.5)*25+(r()-.5)*15-(r()>.995?43:0))*contrast
-      const j=(x+y*w)*4
-      p[j]=gray;p[j+1]=gray-.8;p[j+2]=gray-2;p[j+3]=255
+      for(let x=0;x<w;x++){
+        const k0=K0[x],k1=K1[x],k2=K2[x],k3=K3[x],k4=K4[x]
+        const v=(r0[X0[x]]+(r0[I0[x]]-r0[X0[x]])*k0)
+          +(r1[X1[x]]+(r1[I1[x]]-r1[X1[x]])*k1)
+          +(r2[X2[x]]+(r2[I2[x]]-r2[X2[x]])*k2)
+          +(r3[X3[x]]+(r3[I3[x]]-r3[X3[x]])*k3)
+          +(r4[X4[x]]+(r4[I4[x]]-r4[X4[x]])*k4)
+        s=Math.imul(1664525,s)+1013904223>>>0;const g1=s*inv
+        s=Math.imul(1664525,s)+1013904223>>>0;const g2=s*inv
+        s=Math.imul(1664525,s)+1013904223>>>0;const g3=s*inv
+        const gray=212+(v+(g1-.5)*25+(g2-.5)*15-(g3>.995?43:0))*contrast
+        p[j]=gray;p[j+1]=gray-.8;p[j+2]=gray-2;p[j+3]=255
+        j+=4
+      }
     }
     c.putImageData(pix,0,0)
+    let lastStyle=''
     for(let i=0;i<3200;i++){
       const x=r()*w,y=r()*h
-      c.fillStyle=r()>.68?'rgba(255,255,255,.21)':'rgba(42,34,30,.17)'
+      const style=r()>.68?'rgba(255,255,255,.21)':'rgba(42,34,30,.17)'
+      if(style!==lastStyle){c.fillStyle=style;lastStyle=style}
       c.beginPath();c.arc(x,y,r()*1.55,0,Math.PI*2);c.fill()
     }
   })
@@ -70,8 +105,10 @@ export function mineral(seed,contrast=1) {
 const rng=random(871)
 const brushed=paint(1024,512,(ctx,w,h)=>{
   ctx.fillStyle='#e7e7e7';ctx.fillRect(0,0,w,h)
+  let lastStyle=''
   for(let j=0;j<9200;j++){
-    ctx.fillStyle=rng()>.5?'rgba(50,50,50,.049)':'rgba(255,255,255,.27)'
+    const style=rng()>.5?'rgba(50,50,50,.049)':'rgba(255,255,255,.27)'
+    if(style!==lastStyle){ctx.fillStyle=style;lastStyle=style}
     ctx.fillRect(rng()*w*1.29-w*.29,Math.floor(rng()*h),rng()*w*.34,1)
   }
 })
@@ -145,12 +182,18 @@ const halo=paint(128,128,c=>{
 export function glow(p,x,y,z,diameter,hex,opacity) {
   const sprite=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,color:hex,opacity,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}))
   sprite.position.set(x,y,z);sprite.scale.set(diameter,diameter,1)
-  sprite.renderOrder=5;p.add(sprite)
+  sprite.renderOrder=5;sprite.userData.staticMatrix=true;p.add(sprite)
   return sprite
 }
-export function freeze(root){
+export function freeze(root,dynamic=false){
   templates.clear()
-  return bake(root)
+  return bake(root,dynamic)
+}
+export function releaseKitCaches(){
+  templates.clear()
+  mats.clear()
+  decals.clear()
+  releaseBakeCaches()
 }
 export const HALF=Math.PI*.5
 export function tileMap(t){ return tile(t) }

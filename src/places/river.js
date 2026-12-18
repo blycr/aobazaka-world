@@ -82,8 +82,10 @@ function revetment(){
         c.fillStyle='#14192447';c.fillRect(x+12,y+b-11,a-24,8)
       }
     }
+    let lastSt=''
     for(let i=0;i<38029;i++){
-      c.fillStyle=r()>.46?'#3e383137':'#fafbff34'
+      const st=r()>.46?'#3e383137':'#fafbff34'
+      if(st!==lastSt){c.fillStyle=st;lastSt=st}
       c.fillRect(w*r(),h*r(),.57+4*r(),.5+3*r())
     }
     for(let i=0;i<320;i++){

@@ -17,24 +17,36 @@ export class LightField {
     map.minFilter=map.magFilter=T.LinearFilter
     map.unpackAlignment=1
     for(const {x,y,z,color,intensity,radius,vertical} of this.sources){
-      const rgb=[color.r,color.g,color.b].map(v=>v*intensity*63)
+      const scale=intensity*63
+      const r0=color.r*scale,r1=color.g*scale,r2=color.b*scale
       const cx=(x+80)*2-.5,cy=(y+1)*2-.5,cz=(z+76)*2-.5
-      const r=radius*2,m=vertical
-      for(let k=Math.max(0,Math.floor(cz-r));k<=Math.min(nz-1,cz+r);k++){
-        const dz=(k-cz)**2
-        for(let j=Math.max(0,Math.floor(cy-r*m));j<=Math.min(ny-1,cy+r*m);j++){
-          const d2=dz+((j-cy)/m)**2
-          for(let i=Math.max(0,Math.floor(cx-r));i<=Math.min(nx-1,cx+r);i++){
-            const d=(d2+(i-cx)**2)/(r*r)
+      const r=radius*2,invR2=1/(r*r),invM=1/vertical
+      const k0=Math.max(0,Math.floor(cz-r)),k1=Math.min(nz-1,cz+r)
+      const j0=Math.max(0,Math.floor(cy-r*vertical)),j1=Math.min(ny-1,cy+r*vertical)
+      const i0=Math.max(0,Math.floor(cx-r)),i1=Math.min(nx-1,cx+r)
+      for(let k=k0;k<=k1;k++){
+        const dz=(k-cz)*(k-cz),kBase=ny*k
+        for(let j=j0;j<=j1;j++){
+          const dy=(j-cy)*invM
+          const d2=dz+dy*dy
+          let off=(i0+nx*(j+kBase))*4
+          for(let i=i0;i<=i1;i++,off+=4){
+            const dx=i-cx
+            const d=(d2+dx*dx)*invR2
             if(d>=1)continue
-            const gain=(1-d)**2/(1+8*d)
-            const off=(i+nx*(j+ny*k))*4
-            for(let c=0;c<3;c++)data[off+c]=Math.min(255,data[off+c]+Math.round(rgb[c]*gain))
+            const q=1-d,gain=q*q/(1+8*d)
+            const v0=data[off]+Math.round(r0*gain)
+            const v1=data[off+1]+Math.round(r1*gain)
+            const v2=data[off+2]+Math.round(r2*gain)
+            data[off]=v0>255?255:v0
+            data[off+1]=v1>255?255:v1
+            data[off+2]=v2>255?255:v2
           }
         }
       }
     }
     map.needsUpdate=true
+    map.onUpdate=()=>{map.image.data=null;map.onUpdate=null}
     return map
   }
 }

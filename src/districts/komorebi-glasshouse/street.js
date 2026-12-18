@@ -96,11 +96,16 @@ function asphalt(c,w,h) {
     }
   }
   // Small flecks break up the linework without coarse photographic asphalt.
+  const odd=[],even=[]
   for(let i=0;i<46000;i++) {
     const x=x0+rand()*15.15,z=z0+rand()*13.45
     if(x>-5.7 && z<4.8) continue
-    c.fillStyle=i%2?'#28243835':'#f3e7dc30'
-    c.fillRect(x,z,.006+rand()*.021,.006+rand()*.017)
+    const arr=i%2?odd:even
+    arr.push(x,z,.006+rand()*.021,.006+rand()*.017)
+  }
+  for(const [col,arr] of [['#f3e7dc30',even],['#28243835',odd]]){
+    c.fillStyle=col
+    for(let i=0;i<arr.length;i+=4)c.fillRect(arr[i],arr[i+1],arr[i+2],arr[i+3])
   }
 }
 
@@ -129,10 +134,15 @@ function paving(c,w,h) {
     tile(-1.415,-.104,.18,.208)
     c.restore()
   }
+  const pe=[],po=[]
   for(let i=0;i<30000;i++) {
-    c.fillStyle=i%2?'#7567662c':'#fff6df58'
-    c.fillRect(x0+rand()*15.15,z0+rand()*13.45,.008+rand()*.03,.012)
+    const arr=i%2?po:pe
+    arr.push(x0+rand()*15.15,z0+rand()*13.45,.008+rand()*.03)
   }
+  c.fillStyle='#fff6df58'
+  for(let i=0;i<pe.length;i+=3)c.fillRect(pe[i],pe[i+1],pe[i+2],.012)
+  c.fillStyle='#7567662c'
+  for(let i=0;i<po.length;i+=3)c.fillRect(po[i],po[i+1],po[i+2],.012)
 }
 
 function pavementAndRoad(p) {

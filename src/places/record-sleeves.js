@@ -96,7 +96,13 @@ export const albums=titles.map(([jp,en],i)=>paint(384,384,(c,w,h)=>{
   text(c,en,17,band+28,37,pale,355,'left',font,900)
   text(c,jp+'　／　青葉レーベル',18,band+58,17,g,269,'left',serif,800)
   text(c,'AO–0'+(17+i),361,band+58,15,pale,74,'right','Arial')
-  for(let j=0;j<5200;j++)rect(c,r()*384,r()*384,1+r()*3,.51+r()*1.42,r()<.5?'#f5f0bd2b':'#17122329')
+  let lastSp=''
+  for(let j=0;j<5200;j++){
+    const x=r()*384,y=r()*384,rw=1+r()*3,rh=.51+r()*1.42
+    const st=r()<.5?'#f5f0bd2b':'#17122329'
+    if(st!==lastSp){c.fillStyle=st;lastSp=st}
+    c.fillRect(x,y,rw,rh)
+  }
 }))
 export const record=paint(448,448,c=>{
   circle(c,224,224,221,'#111218')

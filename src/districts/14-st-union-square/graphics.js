@@ -112,6 +112,17 @@ export function art(kind) {
         rect(c,-118,-118,236,236,i%2?'#c54c31':'#273842');c.restore()
       }
     }
-    for(let i=0;i<18000;i++)rect(c,rand()*w,rand()*h,2,2,rand()>.5?'#00000013':'#fefeee13')
+    const img=c.getImageData(0,0,w,h),d=img.data
+    const a=0x13/255,inv=1-a
+    for(let i=0;i<18000;i++){
+      const x=(rand()*w)|0,y=(rand()*h)|0,dark=rand()>.5
+      const y1=y+1<h?y+1:y,x1=x+1<w?x+1:x
+      for(let py=y;py<=y1;py++)for(let px=x;px<=x1;px++){
+        const j=(py*w+px)*4
+        if(dark){d[j]*=inv;d[j+1]*=inv;d[j+2]*=inv}
+        else{d[j]=d[j]*inv+254*a;d[j+1]=d[j+1]*inv+254*a;d[j+2]=d[j+2]*inv+238*a}
+      }
+    }
+    c.putImageData(img,0,0)
   })
 }

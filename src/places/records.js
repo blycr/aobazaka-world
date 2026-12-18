@@ -358,6 +358,7 @@ const black='#212224'
 export function records(ctx){
   const root=group(ctx.root,...site.slice(0,3)),p=group(root),stock=group(root)
   root.name='青葉レコード・試聴室'
+  root.userData.staticMatrix=true
   root.rotation.y=pi
   const n=ctx.nav.local(site,'青葉レコード')
   shell(ctx,p,root,n)

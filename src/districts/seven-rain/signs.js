@@ -118,10 +118,15 @@ export function bricks(){
      c.fillStyle=['#b87353','#bc7450','#c37b5a','#cf8960','#ac674b'][Math.floor(r()*5)]
      c.fillRect(x+1,y+1,125,48);c.fillStyle='#e6a375';c.fillRect(x+2,y+1,123,2)
    }
+   const ev=[],od=[]
    for(let i=0;i<27640;i++){
-     c.fillStyle=i%2?'#83332821':'#ffcdad1f'
-     c.fillRect(r()*w,r()*h,1+r()*7,1+r()*2)
+     const arr=i%2?od:ev
+     arr.push(r()*w,r()*h,1+r()*7,1+r()*2)
    }
+   c.fillStyle='#ffcdad1f'
+   for(let i=0;i<ev.length;i+=4)c.fillRect(ev[i],ev[i+1],ev[i+2],ev[i+3])
+   c.fillStyle='#83332821'
+   for(let i=0;i<od.length;i+=4)c.fillRect(od[i],od[i+1],od[i+2],od[i+3])
  })
  return t
 }

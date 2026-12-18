@@ -226,7 +226,7 @@ function boat(ctx,x,z,v,a=0,scale=1,detail=true){
     }else floats(pole,-1.031,3.145,.149,2.04)
   }
   const ropes=v<4?moor(ctx,p,section):null
-  freeze(p)
+  freeze(p,true)
   ropes?.()
   ctx.update.push(t=>{
     p.position.y=WATER+.045*Math.sin(t*.903+v)+.048*Math.sin(t*1.317+x)

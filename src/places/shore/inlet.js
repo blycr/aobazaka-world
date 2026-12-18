@@ -104,7 +104,7 @@ function iwashima(ctx){
     for(let j=0;j<4;j++)rod(q,[0,1,0],[.361*Math.sin(HALF*j),.231,.361*Math.cos(HALF*j)],.027,tint,6)
     const dot=glow(q,0,1.221,0,2.271,hot?'#ff5939':'#88ffca',.757)
     dot.userData.animated=true
-    freeze(q)
+    freeze(q,true)
     ctx.update.push(t=>{
       q.position.y=WATER+.046*Math.sin(.531*x-1.06*z+t*1.04)+.057*Math.sin(.328*z-.947*t)+.032*Math.sin(.671*z-1.31*t+.762*x)
       q.rotation.z=.148*Math.sin(t*1.128+x)

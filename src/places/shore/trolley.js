@@ -314,7 +314,7 @@ function roof(ctx,p){
     rod(bell,[0,0,0],[0,-.708,0],.009,crimson,7)
     mesh(bell,handle,0,-.738,0,brass)
     cyl(bell,.044,.113,0,-.629,0,crimson)
-    freeze(bell);ctx.range(bell,X,Z,28)
+    freeze(bell,true);ctx.range(bell,X,Z,28)
     ctx.update.push((_t,dt)=>{
       const a=ctx.tramBell[k]+=dt
       if(a>2.3)return

@@ -6,7 +6,7 @@ import {axes} from '../world/plan.js'
 // as one panel. Its sensor reaches far enough ahead for a running approach.
 export function slider(ctx,site,leaf,{width=1.23,amount=1.31,depth=.116,height=2.268,label='引き戸',sound='slide',offset=0,linkX=null}={}){
   const {at,back,size,y}=axes(site),center=leaf.position.clone()
-  freeze(leaf)
+  freeze(leaf,true)
   const collider=ctx.nav.dynamic(...at(center.x,center.z),...size(width,depth),y-.03,y+height,label)
   ctx.nav.openAt(...at(center.x+amount,center.z+offset),...size(width,depth),y-.03,y+height)
   const ctrl={opening:0,enabled:true}

@@ -466,6 +466,7 @@ export function ramen(ctx){
   const [x,y,z]=RAMEN
   const root=group(ctx.root,x,y,z),p=group(root),inner=group(root)
   root.name='月見屋 ・ 緑町'
+  root.userData.staticMatrix=true
   const n=ctx.nav.local(RAMEN,root.name)
   shell(ctx,root,p,n);signs(ctx,p,n)
   order(inner,n);kitchen(inner,n);seating(inner,n)

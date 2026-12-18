@@ -270,7 +270,7 @@ function sozu(ctx,p){
   rod(swing,[.249,0,0],[.344,0,0],.068,pale,14)
   rod(swing,[.344,0,0],[.348,0,0],.053,tie,14)
   for(const a of [-.411,-.082,.051])rod(swing,[a,0,0],[a+.021,0,0],.072,pale,12)
-  freeze(swing)
+  freeze(swing,true)
   cyl(g,.079,1.584,-.911,.781,-.414,olive,10)
   for(const y of [.37,.974,1.334,1.518])cyl(g,.087,.033,-.911,y,-.414,pale,10)
   rod(g,[-.917,1.447,-.41],[-.294,1.349,.011],.051,olive)

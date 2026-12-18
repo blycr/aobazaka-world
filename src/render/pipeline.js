@@ -48,9 +48,11 @@ void main(){
  vec3 c=texture2D(src,v).rgb;
  float z=distAt(v), ink=0.,ao=0.;
  vec2 delta=texel*clamp(.058/texel.y/z,3.5,28.);
+ vec2 dirs[4];
+ dirs[0]=vec2(1.,0.);dirs[1]=vec2(.70710678,.70710678);
+ dirs[2]=vec2(0.,1.);dirs[3]=vec2(-.70710678,.70710678);
  for(int i=0;i<4;i++){
-   float angle=float(i)*.785398;
-   vec2 u=vec2(cos(angle),sin(angle));
+   vec2 u=dirs[i];
    vec2 d=u*texel*.82;
    float a=distAt(v-d)-z,b=distAt(v+d)-z;
    ink=max(ink,smoothstep(.015,.115,abs(a+b)/z));
@@ -75,6 +77,7 @@ void main(){
 }`
 export function createView(canvas,scene,climate){
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',alpha:false,reversedDepthBuffer:true})
+  renderer.debug.checkShaderErrors=false
   // On D24 a near plane of 10 cm preserves more distant detail and stays
   // inside the player's 20.7 cm collision radius. With reversed D32F we
   // can also keep the original close-up distance.
@@ -133,11 +136,13 @@ export function pipeline(renderer,scene,camera,climate,quality=1) {
   }
   let reflected=false
   const stats={calls:0,triangles:0}
+  scene.matrixWorldAutoUpdate=false
   function render(){
     if(eye.zoom!==camera.zoom){
       eye.zoom=waterEye.zoom=camera.zoom
       eye.updateProjectionMatrix();waterEye.updateProjectionMatrix()
     }
+    scene.updateMatrixWorld()
     renderer.info.reset()
     renderer.info.autoReset=false
     const onStreet=camera.position.y>.018
@@ -175,6 +180,12 @@ export function pipeline(renderer,scene,camera,climate,quality=1) {
     renderer.setRenderTarget(null)
     renderer.render(fx,flat)
   }
+  async function compile(){
+    if(!renderer.compileAsync)return
+    renderer.setRenderTarget(base)
+    await renderer.compileAsync(scene,camera)
+    renderer.setRenderTarget(null)
+  }
   camera.layers.enable(1)
-  return {resize,render,reflection:mirror.texture,river:river.texture,stats,hdr}
+  return {resize,render,compile,reflection:mirror.texture,river:river.texture,stats,hdr}
 }

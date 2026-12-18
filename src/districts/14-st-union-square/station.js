@@ -9,7 +9,9 @@ const ochre=metal('#b8772b',.45,.31),red=metal('#6b3225',.32,.095)
 const bronze=metal('#ad8655',.42,.39), butter=lamp('#fff4df',3.8)
 const rand=random(274)
 const yfloor=1.14
+let glazedBrick
 export function brickwork() {
+  if(glazedBrick)return glazedBrick
   const t=paint(1536,768,(c,w,h)=>{
     c.fillStyle='#918e82'; c.fillRect(0,0,w,h)
     for(let j=0;j<12;j++)for(let i=-1;i<13;i++){
@@ -20,8 +22,7 @@ export function brickwork() {
       c.fillStyle='#f1f1e9';c.fillRect(x+2,y+2,123.5,1.2)
     }
   })
-  const mat=surface('Glazed ivory ceramic','#faf5ec',.285,.038,t,[3.66,1.83],.0028)
-  return mat
+  return glazedBrick=surface('Glazed ivory ceramic','#faf5ec',.285,.038,t,[3.66,1.83],.0028)
 }
 function architecture(g) {
   const glazed=brickwork()

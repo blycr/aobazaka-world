@@ -104,7 +104,7 @@ function sliding(ctx,site){
     const leaf=site.getObjectByName(name)
     site.attach(leaf)
     const center=leaf.position.clone()
-    freeze(leaf)
+    freeze(leaf,true)
     const [x,z]=n.at(center.x,center.z)
     const door=ctx.nav.dynamic(x,z,w,d,.1,2.571,name)
     ctx.nav.openAt(...n.at(center.x+(axis==='x'?amount:0),center.z+(axis==='x'?-.021:amount)),w,d,.1,2.571)
@@ -131,6 +131,7 @@ export function komorebi(ctx){
   const [x,y,z]=SITES.komorebi
   const root=group(ctx.root,x,y,z),n=ctx.nav.local(SITES.komorebi,'木漏れ日')
   root.name='木漏れ日の家'
+  root.userData.staticMatrix=true
   const site=group(root),poles=group(root)
   site.name='花小路・店先'
   poles.name='花小路・架線'

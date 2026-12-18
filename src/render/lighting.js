@@ -198,5 +198,8 @@ export function lighting(uniforms,reversedDepth=false){
   function update(night){
     for(const [m,s] of glows)m.opacity=s*(.09+.91*night)
   }
-  return {apply,update}
+  function clear(){
+    for(const b of cache)b.clear()
+  }
+  return {apply,update,clear}
 }

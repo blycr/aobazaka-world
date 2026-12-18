@@ -230,6 +230,7 @@ export function coastStation(ctx,reused,departures){
   const stairs=descend(ctx)
   const station=group(ctx.subway,COAST,-8.4,33)
   station.name='Q15 水ノ宮駅 ・ 終点'
+  station.userData.staticMatrix=true
   for(const part of reused)station.add(part.clone())
   platform(ctx,station)
   departures(ctx,station,1)

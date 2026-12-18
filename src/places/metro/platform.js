@@ -132,7 +132,7 @@ function gates(ctx,parent){
     box(door,.58,.198,.055,.291,0,0,'#596b70',.015)
     box(door,.579,.026,.065,.29,.089,0,'#e6a243')
     for(let k=0;k<4;k++)box(door,.046,.128,.063,.131+k*.111,-.007,0,ivory).rotation.z=-.34
-    freeze(door)
+    freeze(door,true)
     leaves.push({door,x:x+.51,value:0})
   }
   ctx.update.push((t,dt,p)=>{
@@ -182,6 +182,7 @@ export function departures(ctx,parent,index=0){
 export function metro(ctx){
   const p=group(ctx.subway,...SITES.metro.slice(0,3))
   p.name='Q14  青葉坂駅・14 St Union Square'
+  p.userData.staticMatrix=true
   surfaces(ctx.nav);access(ctx)
   for(const make of [base,makeTrack,g=>makeStation(g,true),makeStairs,makeFare,enclosure]){
     const a=group(p);a.name=make.name

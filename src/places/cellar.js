@@ -219,6 +219,7 @@ function products(ctx,n,p){
 export function cellar(ctx){
   const root=group(ctx.root,...shop.slice(0,3)),n=ctx.nav.local(shop,'山田酒店・店内')
   root.name='創業昭和三十八年・山田酒店'
+  root.userData.staticMatrix=true
   const p=group(root),stock=group(root)
   windowFrames(ctx,root,p,n)
   products(ctx,n,stock)

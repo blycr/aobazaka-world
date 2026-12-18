@@ -51,6 +51,7 @@ const balsam=['#2f5037','#264935','#355638','#325b4a','#234736','#3a5f49']
 const cane=['#929649','#748149','#8b914c','#778657','#626e46']
 const groundBlade=new T.ConeGeometry(1,1,3,1,true)
 const farCone=new T.ConeGeometry(1,1,7,1,true)
+const trunkGeo=new T.CylinderGeometry(.38,1,1,7)
 const plane=new T.PlaneGeometry(1,1)
 const lump=new T.IcosahedronGeometry(1,0)
 const caps={}
@@ -124,7 +125,8 @@ export function garden(ctx){
   function tree(x,z,h=5,variant='green',y=0,detail=1,solid=true){
     const p=bed(x,z),d=h*(.023+.012*r()),wood=tint(bark)
     if(solid)ctx.nav.rail(x,z,x,z,d*1.12,y-.27,y+h,'樹木')
-    const trunk=mesh(p,new T.CylinderGeometry(d*.38,d,h*.712,7),x,y+h*.351,z,wood)
+    const trunk=mesh(p,trunkGeo,x,y+h*.351,z,wood)
+    trunk.scale.set(d,h*.712,d)
     trunk.rotation.z=.031*(r()-.5)
     const pal=variant==='sakura'?cherry:variant==='maple'?maple:green
     if(detail){
@@ -243,6 +245,7 @@ export function garden(ctx){
     settlePetals()
     for(const g of tiles.values()){
       freeze(g)
+      g.matrixAutoUpdate=false
       for(const o of g.children){
         if(o.material?.userData.leaf)ctx.dry(o)
       }

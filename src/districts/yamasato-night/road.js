@@ -16,7 +16,9 @@ const delta = (f, z) => (f(z + .005) - f(z - .005)) * 100
 // worn paint registered across all bends. Coordinates on the canvas run
 // along the road from the back (-11) to the front (+11).
 export function asphalt() {
-  const r = random(2953)
+  let s = 2953 >>> 0
+  const inv = 1 / 4294967296
+  const r = () => (s = Math.imul(1664525, s) + 1013904223 >>> 0) * inv
   const tex = paint(896,4096,(c,w,h)=>{
     c.fillStyle = '#666769'
     c.fillRect(0,0,w,h)
@@ -34,6 +36,7 @@ export function asphalt() {
       ctx.putImageData(data,0,0)
       c.globalAlpha = alpha
       c.drawImage(noise,0,0,w,h)
+      noise.width = noise.height = 0
     }
     c.globalAlpha = 1
     // Subtle tyre wear and the dark band at the kerb.
@@ -76,34 +79,52 @@ export function asphalt() {
     }
     const pixels = c.getImageData(0,0,w,h)
     const d = pixels.data
+    const hw = w * .5
     for (let y=0;y<h;y++) {
       const z = y/h*22-11
-      const dist = z + .002 * Math.max(0,z-1)**3
+      const z1 = z > 1 ? z - 1 : 0
+      const dist = z + .002 * z1 * z1 * z1
       const dash = Math.abs((dist+14)%4.55 - 2.275) < 1.14
-      const rough = (r()-.5)*4 + 1.5*Math.sin(y*.13)
-      for (let x=0;x<w;x++) {
-        const i = 4*(y*w+x)
-        const u = Math.abs(x-w*.5)
-        const grain = (r()-.5)*40+(r()-.5)*26+(r()>.976 ? 28 : 0)
-        const margin = Math.min(dash ? u - 9.3 : w, Math.abs(u - 397) - 9.6)
-        const paint = margin<rough && r()>.075 ? .81 - r()*.27 - Math.max(0,margin+2)*.045 : 0
+      s = Math.imul(1664525, s) + 1013904223 >>> 0
+      const rough = (s*inv-.5)*4 + 1.5*Math.sin(y*.13)
+      let i = y * w * 4
+      for (let x=0;x<w;x++,i+=4) {
+        const u = x >= hw ? x - hw : hw - x
+        s = Math.imul(1664525, s) + 1013904223 >>> 0; const r1 = s * inv
+        s = Math.imul(1664525, s) + 1013904223 >>> 0; const r2 = s * inv
+        s = Math.imul(1664525, s) + 1013904223 >>> 0; const r3 = s * inv
+        const grain = (r1-.5)*40+(r2-.5)*26+(r3>.976 ? 28 : 0)
+        const e1 = u >= 397 ? u - 397 : 397 - u
+        const m1 = e1 - 9.6
+        const margin = dash && (u - 9.3) < m1 ? u - 9.3 : m1
+        let paintAmt = 0
+        if (margin < rough) {
+          s = Math.imul(1664525, s) + 1013904223 >>> 0
+          if (s * inv > .075) {
+            s = Math.imul(1664525, s) + 1013904223 >>> 0
+            const m2 = margin + 2
+            paintAmt = .81 - s * inv * .27 - (m2 > 0 ? m2 * .045 : 0)
+          }
+        }
         const scatter = grain + (d[i]-105)*.15
-        d[i]   += scatter + paint*166
-        d[i+1] += scatter + paint*161
-        d[i+2] += scatter + paint*140
+        d[i]   += scatter + paintAmt*166
+        d[i+1] += scatter + paintAmt*161
+        d[i+2] += scatter + paintAmt*140
       }
     }
     c.putImageData(pixels,0,0)
     // Scattered grit and a few old paint chips.
+    let lastStyle = ''
     for(let k=0;k<14500;k++) {
-      c.fillStyle = r()>.66 ? '#c9c8ac47' : '#10100e53'
+      const style = r()>.66 ? '#c9c8ac47' : '#10100e53'
+      if (style !== lastStyle) { c.fillStyle = style; lastStyle = style }
       c.beginPath()
       c.ellipse(r()*w,r()*h,.3+r()*1.8,.5+r()*3,r()*Math.PI,0,Math.PI*2)
       c.fill()
     }
+    c.fillStyle = '#4847478e'
     for(let k=0;k<1200;k++) {
       const x = [51,w/2,w-51][Math.floor(r()*3)]
-      c.fillStyle = '#4847478e'
       c.fillRect(x+r()*23-14,r()*h,1+r()*6,1+r()*7)
     }
   })

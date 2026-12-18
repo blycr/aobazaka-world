@@ -188,7 +188,7 @@ function bell(ctx,p){
     const a=j*2.39
     rod(pull,[0,-1.909,0],[.107*Math.sin(a),-2.182-.041*Math.cos(a*2),.107*Math.cos(a)],.019,j%3?'#91311b':gold,5)
   }
-  freeze(pull)
+  freeze(pull,true)
   const state={rung:-100}
   ctx.actions.push({
     id:'bell',x:61,z:-30.494,y:terrace,radius:2.41,hint:'摇铃参拜',tip:'八幡宮 · 鈴の音',

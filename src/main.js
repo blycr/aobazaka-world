@@ -19,7 +19,7 @@ async function progress(p,label){
   document.querySelector('#stage').textContent=label
   document.querySelector('#bar').style.width=p+'%'
   screen.querySelector('[role="progressbar"]').setAttribute('aria-valuenow',String(p))
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  await new Promise(resolve=>requestAnimationFrame(resolve))
 }
 async function start(){
   const scene=new T.Scene()
@@ -80,6 +80,7 @@ async function start(){
   }
   resize()
   addEventListener('resize',resize)
+  await pass.compile()
   let last=performance.now(),count=0,avg=.02,pause=false
   let focus=0,arc=0,rise=0,calm=0
   function lens(dt){

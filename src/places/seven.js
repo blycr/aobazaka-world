@@ -13,6 +13,7 @@ export function seven(ctx){
   const {root,nav,uni,lamp,update,range}=ctx
   const store=group(root)
   store.name='雨宿り・青葉坂二丁目'
+  store.userData.staticMatrix=true
   const dynamic=group(store)
   const shopGroup=group(store)
   const block=(x,z,w,d,height=8)=>nav.block(x,z,w,d,-.3,height,'二丁目')

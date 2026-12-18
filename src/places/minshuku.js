@@ -377,7 +377,7 @@ function gramophone(ctx,base,top){
   cyl(rec,.012,.019,0,.016,0,brass,8)
   for(let j=0;j<4;j++)box(rec,.091,.003,.002,0,.009,j*.007-.013,paper)
   for(let j=0;j<10;j++)mesh(rec,new T.TorusGeometry(.068+j*.009,.001,3,28),0,.0054,0,j%2?coal:steel).rotation.x=HALF
-  freeze(rec)
+  freeze(rec,true)
   ctx.disc={play:false,x:spot.x,y:spot.y,z:spot.z}
   const action={
     id:'record',x:spot.x,z:spot.z,y:up,
@@ -396,6 +396,7 @@ const steel=metal('#a39577',.43,.47),coal='#4a4542'
 export function minshuku(ctx,house){
   const [x,y,z]=INN
   const root=group(ctx.root,x,y,z);root.rotation.y=-HALF;root.name='山里の民宿'
+  root.userData.staticMatrix=true
   const inner=group(root)
   const n=ctx.nav.local(INN,'山里の民宿')
   for(const s of [-1,1]){

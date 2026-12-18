@@ -25,8 +25,10 @@ function roof(p) {
     const r = random(912)
     c.fillStyle='#828b89'
     c.fillRect(0,0,w,h)
+    let lastSt=''
     for(let i=0;i<7500;i++) {
-      c.fillStyle=r()<.45?'rgba(232,238,221,.045)':'rgba(10,13,14,.055)'
+      const st=r()<.45?'rgba(232,238,221,.045)':'rgba(10,13,14,.055)'
+      if(st!==lastSt){c.fillStyle=st;lastSt=st}
       c.fillRect(r()*w,r()*(h+270)-270,.25+r()*4,10+r()*310)
     }
     for(let i=0;i<6;i++) {
@@ -35,15 +37,22 @@ function roof(p) {
       c.fillRect(x,0,w/6,h)
       c.fillStyle='#484039'
       c.fillRect(x,0,2,h)
+      c.fillStyle='rgba(110,59,28,.25)'
       for(let j=0;j<14;j++){
-        c.fillStyle='rgba(110,59,28,.25)'
         c.fillRect(x+r()*7-2,r()*h,2+r()*5,3+r()*75)
       }
     }
+    const img=c.getImageData(0,0,w,h),d=img.data
     for(let i=0;i<110000;i++){
-      c.fillStyle=r()>.5?'rgba(255,255,243,.09)':'rgba(13,8,2,.094)'
-      c.fillRect(r()*w,r()*h,1,1)
+      const hi=r()>.5,x=(r()*w)|0,y=(r()*h)|0
+      const j=(y*w+x)*4
+      if(hi){
+        d[j]=d[j]*.91+22.95;d[j+1]=d[j+1]*.91+22.95;d[j+2]=d[j+2]*.91+21.87
+      }else{
+        d[j]=d[j]*.906+1.222;d[j+1]=d[j+1]*.906+.752;d[j+2]=d[j+2]*.906+.188
+      }
     }
+    c.putImageData(img,0,0)
   })
   const material = new T.MeshStandardMaterial({
     map:skin,metalness:.36,roughness:.65,bumpMap:skin,bumpScale:.00048,side:T.DoubleSide
@@ -100,12 +109,21 @@ function paperGlass(seed) {
       c.fillRect(x,h-v,15+r()*60,v+24)
     }
     c.filter='none'
+    const img=c.getImageData(0,0,w,h),d=img.data
     for(let i=0;i<24000;i++){
-      c.fillStyle=r()>.5?'rgba(52,29,15,.08)':'rgba(255,239,206,.12)'
-      c.fillRect(w*r(),h*r(),1,2)
+      const dark=r()>.5,x=(w*r())|0,y=(h*r())|0
+      const j0=(y*w+x)*4
+      if(dark){
+        d[j0]=d[j0]*.92+4.16;d[j0+1]=d[j0+1]*.92+2.32;d[j0+2]=d[j0+2]*.92+1.2
+        if(y+1<h){const j1=j0+w*4;d[j1]=d[j1]*.92+4.16;d[j1+1]=d[j1+1]*.92+2.32;d[j1+2]=d[j1+2]*.92+1.2}
+      }else{
+        d[j0]=d[j0]*.88+30.6;d[j0+1]=d[j0+1]*.88+28.68;d[j0+2]=d[j0+2]*.88+24.72
+        if(y+1<h){const j1=j0+w*4;d[j1]=d[j1]*.88+30.6;d[j1+1]=d[j1+1]*.88+28.68;d[j1+2]=d[j1+2]*.88+24.72}
+      }
     }
+    c.putImageData(img,0,0)
+    c.fillStyle='rgba(59,33,17,.04)'
     for(let i=0;i<26;i++){
-      c.fillStyle='rgba(59,33,17,.04)'
       c.fillRect(w*r(),0,1+r()*19,h)
     }
   })

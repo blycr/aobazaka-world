@@ -105,6 +105,7 @@ function shadows(blocks){
       c.globalAlpha=strength
       c.drawImage(layer,0,0)
     }
+    layer.width=layer.height=0
   })
   return t
 }
@@ -113,6 +114,7 @@ export function noiseTex(){
   const texture=new T.DataTexture(data,256,256)
   texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter;texture.generateMipmaps=true
   texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.needsUpdate=true
+  texture.onUpdate=()=>{texture.image.data=null;texture.onUpdate=null}
   return texture
 }
 export const noiseGL=`

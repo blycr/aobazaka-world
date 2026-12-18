@@ -115,7 +115,13 @@ export function travelPrint(index){
       const x=r()*310+80,y=r()*83+95
       line(c,[[x-12,y-4],[x,y+2],[x+8,y-6]],ink,2.4)
     }
-    for(let j=0;j<17000;j++)rectangle(c,r()*w,r()*h,1+r()*1.45,r()*2.4,r()>.4?'#fff6cc29':'#0c16271d')
+    let lastGrain=''
+    for(let j=0;j<17000;j++){
+      const x=r()*w,y=r()*h,rw=1+r()*1.45,rh=r()*2.4
+      const style=r()>.4?'#fff6cc29':'#0c16271d'
+      if(style!==lastGrain){c.fillStyle=style;lastGrain=style}
+      c.fillRect(x,y,rw,rh)
+    }
     c.restore()
     text(c,['青 葉 坂','夏 の 川','八 幡 森','宵 の 橋'][i],36,626,49,ink,301,'left',serif,900)
     text(c,['AOBAZAKA','KAWASEMI','HACHIMAN','YOINOHASHI'][i],38,679,19,ink,312,'left','Georgia',600)

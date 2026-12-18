@@ -392,7 +392,7 @@ function soaking(ctx,g,n){
   egg(0,.128,.059,.071,.073,.071,'#ffd14b')
   egg(0,.126,.132,.043,.014,.047,'#d45c22')
   for(const s of [-1,1])egg(.04*s,.144,.118,.008,.008,.008,blackCap)
-  freeze(duck)
+  freeze(duck,true)
   ctx.update.push(t=>{
     duck.position.y=.573+.009*Math.sin(t*3.12)
     duck.rotation.z=.072*Math.sin(t*2.27)
@@ -488,6 +488,7 @@ function baths(ctx,p,n){
 export function sento(ctx){
   const [x,y,z]=SENTO,root=group(ctx.root,x,y,z)
   root.name='富士乃湯'
+  root.userData.staticMatrix=true
   const n=ctx.nav.local(SENTO,'富士乃湯')
   const p=group(root),inner=group(root)
   exterior(ctx,root,p,n)

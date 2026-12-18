@@ -36,7 +36,7 @@ function build(role,opening,notices){
   const shell=makeTrain(car,role,leaves,notices)
   notices.gallery(shell,role)
   freeze(shell)
-  if(leaves)for(const g of leaves)freeze(g)
+  if(leaves)for(const g of leaves)freeze(g,true)
   return {car,leaves}
 }
 function platformDoors(ctx,stop,screens){

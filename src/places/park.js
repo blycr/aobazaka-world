@@ -184,7 +184,7 @@ function swings(ctx,p){
     }
     box(swing,.672,.069,.331,0,-2.133,0,s<0?red:yellow,.021)
     for(let i=-2;i<=2;i++)box(swing,.661,.01,.011,0,-2.099,.055*i,s<0?darkRed:ochre)
-    freeze(swing)
+    freeze(swing,true)
     ctx.range(swing,x,z,38)
     ctx.nav.block(X,z,.808,1.182,-.221,2.731,'ブランコ')
     ctx.update.push(t=>{swing.rotation.x=(s*.081*Math.sin(1.883*t+s*2.1)+.043*Math.sin(t*.828))*(.42+ctx.climate.state.rain*.512)})

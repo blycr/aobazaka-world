@@ -121,7 +121,7 @@ export function sight(ctx){
     }
     items.push(item)
   })
-  const point=new T.Vector3(),origin=new T.Vector3()
+  const point=new T.Vector3(),origin=new T.Vector3(),candidates=[]
   let refresh=0
   return function test(p){
     // In a closed room and in the deep station the whole town is overhead.
@@ -130,7 +130,11 @@ export function sight(ctx){
     if(refresh++&&p.distanceToSquared(origin)<.008)return
     origin.copy(p)
     const eye=p.y+1.585,room=shopView(p,eye)
-    const candidates=solids.filter(w=>Math.max(w.x0-p.x,p.x-w.x1,w.z0-p.z,p.z-w.z1)<45)
+    candidates.length=0
+    for(let i=0;i<solids.length;i++){
+      const w=solids[i]
+      if(Math.max(w.x0-p.x,p.x-w.x1,w.z0-p.z,p.z-w.z1)<45)candidates.push(w)
+    }
     for(const item of items){
       const {water,o,bounds,size,limit,noRefl,occlude,sea}=item
       const d=bounds.clampPoint(p,point).distanceTo(p)
