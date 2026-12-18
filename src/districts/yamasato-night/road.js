@@ -26,7 +26,7 @@ export function asphalt() {
       const noise = document.createElement('canvas')
       noise.width = cols
       noise.height = rows
-      const ctx = noise.getContext('2d')
+      const ctx = noise.getContext('2d',{willReadFrequently:true})
       const data = ctx.createImageData(cols,rows)
       const d = data.data
       for (let i=0;i<d.length;i+=4) {

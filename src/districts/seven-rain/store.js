@@ -93,6 +93,7 @@ export function shop(p,block,dynamic,glass) {
       box(g,to-from,hi-lo,depth+over,(from+to)/2,(lo+hi)/2,(depth+over)/2,mat)
     }
     const m=luminous(g,w,.877,x,3.555,depth+.007,ribbon,0,1.34)
+    m.material.userData.changing=true
     lights.push(m.material)
     const qty=Math.round(w/1.6)
     for(let j=0;j<=qty;j++){

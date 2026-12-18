@@ -160,7 +160,9 @@ export function lighting(uniforms,reversedDepth=false){
       glowColor:{value:old.emissiveMap||old.emissive.equals(old.color)?new T.Color(0xffffff):old.emissive},
       indoor:{value:Number(station)},litSign:{value:warm?1:0}
     }
+    const gc=props.glowColor.value
     m.name=old.name
+    m.userData.lightKey=[props.metalnessWorld.value,props.emissionWorld.value,gc.r.toFixed(4),gc.g.toFixed(4),gc.b.toFixed(4),props.indoor.value,props.litSign.value,old.userData.cloth?1:0].join('|')
     m.onBeforeCompile=s=>{
       Object.assign(s.uniforms,uniforms,props)
       s.vertexShader='varying vec3 vWorld,vWN;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>

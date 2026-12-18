@@ -13,7 +13,7 @@ const foliage=new WeakMap()
 const normal=new T.Matrix3()
 const EMPTY_I16=new Int16Array(0),EMPTY_U16=new Uint16Array(0),EMPTY_F32=new Float32Array(0)
 const noop=()=>{}
-function releaseAfterUpload(){
+export function releaseAfterUpload(){
   this.array=this.array instanceof Int16Array?EMPTY_I16:this.array instanceof Uint16Array?EMPTY_U16:EMPTY_F32
   this.onUploadCallback=noop
 }
@@ -231,12 +231,16 @@ export function freeze(root,dynamic=false){
     if(lod&&ranges[0]<ranges[3])g.userData.ranges=ranges
     const indexed=lod?withDistant(g,items,index):index
     g.setIndex(new T.BufferAttribute(compact(g,indexed,indices),1))
-    if(g.attributes.normal)g.attributes.normal.onUpload(releaseAfterUpload)
-    if(g.attributes.uv)g.attributes.uv.onUpload(releaseAfterUpload)
-    if(g.attributes.color)g.attributes.color.onUpload(releaseAfterUpload)
     g.computeBoundingBox()
     g.computeBoundingSphere()
     if(!Number.isFinite(g.boundingSphere.radius))throw Error('Non-finite geometry in '+root.name)
+    const keepForAtlas=Boolean(mat.map?.isCanvasTexture&&!mat.transparent&&!mat.userData.cloth
+      &&mat.map.wrapS===T.ClampToEdgeWrapping&&mat.map.wrapT===T.ClampToEdgeWrapping)
+    if(!keepForAtlas){
+      if(g.attributes.normal)g.attributes.normal.onUpload(releaseAfterUpload)
+      if(g.attributes.uv)g.attributes.uv.onUpload(releaseAfterUpload)
+      if(g.attributes.color)g.attributes.color.onUpload(releaseAfterUpload)
+    }
     const item=lines?new T.LineSegments(g,mat):new T.Mesh(g,mat)
     item.renderOrder=order
     item.name=mat.name||root.name

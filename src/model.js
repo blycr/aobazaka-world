@@ -40,6 +40,9 @@ import {terrain} from './places/shore/terrain.js'
 import {seafront} from './places/shore/quay.js'
 import {group,releaseKitCaches} from './kit.js'
 import {releaseCompactScratch} from './render/indexed.js'
+import {releaseAfterUpload} from './render/bake.js'
+import {batchHalos} from './render/halos.js'
+import {packAtlases} from './render/atlas.js'
 import {seven} from './places/seven.js'
 import {yamada} from './places/yamada.js'
 import {komorebi} from './places/komorebi.js'
@@ -125,6 +128,7 @@ export async function createModel(renderer,scene,pass,climate,progress){
   Object.assign(uni,atlas.uni,{lightField:{value:field.bake()}})
   // Moving birds are deliberately absent from the baked shadow atlas.
   gulls(ctx)
+  batchHalos(ctx,ranges)
   const light=lighting(uni,renderer.capabilities.reversedDepthBuffer)
   light.apply(root);light.apply(subway,true)
   light.clear()
@@ -133,6 +137,20 @@ export async function createModel(renderer,scene,pass,climate,progress){
   const rain=weather(scene,uni,nav.covers)
   await progress(90,'刷り上がる街並み')
   ctx.trimmedPixels=develop(scene)
+  packAtlases(scene,ctx)
+  // Attach GPU-upload CPU buffer release only after visibility() and packAtlases()
+  // have finished reading source vertex attributes.
+  const seenGeo=new Set()
+  const armRelease=o=>{
+    if(!o.isMesh||o.isInstancedMesh||!o.userData.staticMatrix)return
+    const g=o.geometry
+    if(!g||seenGeo.has(g))return
+    seenGeo.add(g)
+    if(g.attributes.normal&&g.attributes.normal.onUploadCallback!==releaseAfterUpload)g.attributes.normal.onUpload(releaseAfterUpload)
+    if(g.attributes.uv&&g.attributes.uv.onUploadCallback!==releaseAfterUpload)g.attributes.uv.onUpload(releaseAfterUpload)
+    if(g.attributes.color&&g.attributes.color.onUploadCallback!==releaseAfterUpload)g.attributes.color.onUpload(releaseAfterUpload)
+  }
+  root.traverse(armRelease);subway.traverse(armRelease)
   const cull=sight(ctx)
   scene.updateMatrixWorld(true)
   scene.matrixAutoUpdate=root.matrixAutoUpdate=subway.matrixAutoUpdate=false

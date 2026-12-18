@@ -104,13 +104,39 @@ export function mineral(seed,contrast=1) {
 }
 const rng=random(871)
 const brushed=paint(1024,512,(ctx,w,h)=>{
-  ctx.fillStyle='#e7e7e7';ctx.fillRect(0,0,w,h)
-  let lastStyle=''
+  const buf=new Uint8Array(w*h)
+  buf.fill(231)
+  const saD=12,iaD=243,srcD=Math.round(50*saD/255)*255+127
+  const saL=69,iaL=186,srcL=255*saL+127
   for(let j=0;j<9200;j++){
-    const style=rng()>.5?'rgba(50,50,50,.049)':'rgba(255,255,255,.27)'
-    if(style!==lastStyle){ctx.fillStyle=style;lastStyle=style}
-    ctx.fillRect(rng()*w*1.29-w*.29,Math.floor(rng()*h),rng()*w*.34,1)
+    const dark=rng()>.5
+    const xStart=rng()*w*1.29-w*.29,y=Math.floor(rng()*h),len=rng()*w*.34
+    const xEnd=xStart+len
+    if(y<0||y>=h||xEnd<=0||xStart>=w)continue
+    const row=y*w
+    const x0=xStart<0?0:Math.ceil(xStart)
+    const x1=xEnd>w?w:Math.floor(xEnd)
+    const sa=dark?saD:saL,srcV=dark?50:255
+    if(xStart>0&&x0>xStart&&x0-1<w){
+      const a=Math.round((x0-xStart)*sa),idx=row+x0-1
+      buf[idx]=(srcV*a+buf[idx]*(255-a)+127)/255|0
+    }
+    if(dark){
+      for(let x=x0;x<x1;x++)buf[row+x]=(srcD+buf[row+x]*iaD)/255|0
+    }else{
+      for(let x=x0;x<x1;x++)buf[row+x]=(srcL+buf[row+x]*iaL)/255|0
+    }
+    if(xEnd<w&&xEnd>x1&&x1>=0){
+      const a=Math.round((xEnd-x1)*sa),idx=row+x1
+      buf[idx]=(srcV*a+buf[idx]*(255-a)+127)/255|0
+    }
   }
+  const img=ctx.createImageData(w,h),d=img.data
+  for(let i=0,k=0;i<buf.length;i++,k+=4){
+    const v=buf[i]
+    d[k]=d[k+1]=d[k+2]=v;d[k+3]=255
+  }
+  ctx.putImageData(img,0,0)
 })
 const ss=surface('No.4 stainless steel','#e9edf0',.305,.8,brushed,[2.1,.85],.000145)
 ss.userData.brushed=true
@@ -174,7 +200,7 @@ export function panel(p,w,h,x,y,z,t,ry=0,rx=0,emission=0) {
   m.castShadow=false
   return m
 }
-const halo=paint(128,128,c=>{
+export const halo=paint(128,128,c=>{
   const g=c.createRadialGradient(64,64,0,64,64,64)
   for(const [r,a] of [[0,1],[.062,.84],[.18,.38],[.39,.1],[.71,.02],[1,0]])g.addColorStop(r,'rgba(255,255,255,'+a+')')
   c.fillStyle=g;c.fillRect(0,0,128,128)
